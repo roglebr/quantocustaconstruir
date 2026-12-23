@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Quanto Custa Construir Minha Casa — planilha de custo da obra</title>
+<meta name="description" content="Descubra quanto sua casa vai custar etapa por etapa, mês a mês, com o dinheiro que você tem. Estimativa de planejamento com base SINAPI/IBGE.">
+<style>
+  :root{
+    --grafite:#17191f; --grafite2:#22252e; --grafite3:#2e323e;
+    --amarelo:#ffc400; --amarelo2:#f5a800; --amarelo-claro:#fff3c4;
+    --branco:#ffffff; --concreto:#eef0f3; --concreto2:#e2e6ec;
+    --texto:#1c1f26; --texto2:#4b515e; --linha:#d7dce4;
+    --verde:#177245; --vermelho:#b3261e;
+    --raio:16px;
+    --fonte:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--fonte);color:var(--texto);background:var(--branco);line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  img,svg{max-width:100%}
+  h1,h2,h3{line-height:1.12;letter-spacing:-.02em;margin:0}
+  p{margin:0}
+  .wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+  .num{font-variant-numeric:tabular-nums}
+  button,a.btn,summary{min-height:48px}
+  :focus-visible{outline:3px solid var(--amarelo2);outline-offset:2px;border-radius:6px}
+
+  /* faixa de obra */
+  .faixa-obra{height:10px;background:repeating-linear-gradient(-45deg,var(--amarelo) 0 18px,var(--grafite) 18px 36px)}
+
+  /* ---------- HERO ---------- */
+  .hero{background:
+      linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px),
+      radial-gradient(900px 480px at 85% -10%,#3a3f4f 0%,transparent 60%),
+      var(--grafite);
+    background-size:44px 44px,44px 44px,auto,auto;color:#fff;padding:44px 0 54px}
+  .hero-grid{display:grid;gap:36px}
+  .hero-grid>*,.duas-col>*,.planos>*,.abas>*,.dores>*,.passos>*,.bonus>*{min-width:0}
+  .selo{display:inline-flex;align-items:center;gap:8px;background:rgba(255,196,0,.14);border:1px solid rgba(255,196,0,.55);
+    color:var(--amarelo);font-weight:700;font-size:.82rem;padding:7px 12px;border-radius:999px}
+  .selo .dot{width:8px;height:8px;border-radius:50%;background:var(--amarelo)}
+  .hero h1{font-size:clamp(2.15rem,6.2vw,3.7rem);font-weight:850;margin:18px 0 16px}
+  .hero h1 .hl{color:var(--amarelo)}
+  .hero .sub{font-size:clamp(1.02rem,2.6vw,1.22rem);color:#cfd4de;max-width:34em}
+  .hero .sub strong{color:#fff}
+  .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 14px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:800;font-size:1.02rem;
+    padding:14px 24px;border-radius:12px;text-decoration:none;border:2px solid transparent;cursor:pointer;text-align:center}
+  .btn-amarelo{background:var(--amarelo);color:#191a05;box-shadow:0 6px 0 #b98a00}
+  .btn-amarelo:active{transform:translateY(3px);box-shadow:0 3px 0 #b98a00}
+  .btn-contorno{background:transparent;color:#fff;border-color:#565d6e}
+  .hero-nota{font-size:.88rem;color:#9aa2b1}
+  .hero-nota strong{color:#e8ebf1}
+
+  /* mockup planilha */
+  .mock{background:#fff;color:var(--texto);border-radius:18px;overflow:hidden;box-shadow:0 28px 60px rgba(0,0,0,.45);align-self:start}
+  .mock-top{background:var(--grafite2);color:#fff;display:flex;align-items:center;gap:8px;padding:12px 16px;font-size:.86rem;font-weight:700}
+  .mock-top .bol{width:11px;height:11px;border-radius:50%}
+  .mock-top span{margin-left:6px;color:#c9cfda;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mock-body{padding:20px 20px 8px}
+  .mock-rotulo{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--texto2)}
+  .mock-valor{font-size:clamp(1.9rem,5vw,2.5rem);font-weight:850;letter-spacing:-.03em;margin:2px 0}
+  .mock-faixa{color:var(--texto2);font-size:.95rem}
+  .mock-faixa strong{color:var(--texto)}
+  .barra-faixa{position:relative;height:12px;border-radius:99px;background:var(--concreto2);margin:16px 0 6px}
+  .barra-faixa i{position:absolute;inset:0 auto 0 8%;width:84%;border-radius:99px;background:linear-gradient(90deg,#ffd84d,var(--amarelo2))}
+  .barra-faixa b{position:absolute;top:50%;left:46%;width:20px;height:20px;border-radius:50%;background:var(--grafite);border:4px solid #fff;transform:translate(-50%,-50%);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  .barra-leg{display:flex;justify-content:space-between;font-size:.8rem;color:var(--texto2);font-weight:600}
+  .mock-etapas{padding:14px 20px 20px;display:grid;gap:10px}
+  .mock-etapa{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:.9rem}
+  .mock-etapa .trilho{grid-column:1/-1;height:8px;border-radius:99px;background:var(--concreto)}
+  .mock-etapa .trilho i{display:block;height:100%;border-radius:99px;background:var(--grafite3)}
+  .mock-etapa:first-child .trilho i{background:var(--amarelo2)}
+  .mock-etapa b{font-variant-numeric:tabular-nums}
+  .mock-rodape{background:var(--amarelo-claro);border-top:1px solid #f0dc8a;padding:12px 20px;font-size:.85rem;color:#5c4a00}
+  .mock-abas{display:flex;gap:6px;padding:0 16px 14px;flex-wrap:wrap}
+  .mock-abas span{font-size:.74rem;font-weight:700;background:var(--concreto);border:1px solid var(--linha);border-radius:7px 7px 0 0;padding:5px 9px;color:var(--texto2)}
+  .mock-abas span.ativa{background:var(--amarelo);border-color:var(--amarelo);color:#191a05}
+
+  /* barra de confiança */
+  .confianca{background:var(--grafite2);color:#dfe3eb;border-top:1px solid #343947}
+  .confianca .wrap{display:flex;flex-wrap:wrap;gap:10px 34px;padding:16px 0;font-size:.92rem;font-weight:600}
+  .confianca li{list-style:none;display:flex;align-items:center;gap:8px}
+  .confianca ul{display:contents;margin:0;padding:0}
+  .confianca svg{flex:none}
+
+  /* ---------- SEÇÕES ---------- */
+  section{padding:64px 0}
+  .sec-cab{max-width:720px;margin-bottom:34px}
+  .sec-cab h2{font-size:clamp(1.7rem,4.6vw,2.5rem);font-weight:850}
+  .sec-cab p{color:var(--texto2);font-size:1.06rem;margin-top:12px}
+  .marca{display:inline-block;background:var(--amarelo);color:#191a05;font-weight:850;font-size:.78rem;
+    letter-spacing:.07em;text-transform:uppercase;padding:5px 10px;border-radius:6px;margin-bottom:14px}
+  .fundo-concreto{background:var(--concreto)}
+  .fundo-grafite{background:var(--grafite);color:#fff}
+  .fundo-grafite .sec-cab p{color:#b9c0cd}
+
+  .dores{display:grid;gap:16px}
+  .dor{background:#fff;border:1px solid var(--linha);border-radius:var(--raio);padding:24px}
+  .dor .icone{width:46px;height:46px;border-radius:12px;background:var(--amarelo-claro);display:grid;place-items:center;margin-bottom:14px}
+  .dor h3{font-size:1.14rem;font-weight:800;margin-bottom:8px}
+  .dor p{color:var(--texto2)}
+  .dor p strong{color:var(--texto)}
+
+  .passos{display:grid;gap:16px;counter-reset:passo}
+  .passo{background:var(--grafite2);border:1px solid #343947;border-radius:var(--raio);padding:26px;position:relative}
+  .passo::before{counter-increment:passo;content:counter(passo);position:absolute;top:-16px;left:22px;width:36px;height:36px;
+    border-radius:50%;background:var(--amarelo);color:#191a05;font-weight:900;display:grid;place-items:center;font-size:1.05rem}
+  .passo h3{font-size:1.16rem;font-weight:800;margin:8px 0 8px}
+  .passo p{color:#b9c0cd}
+  .passo p strong{color:#fff}
+
+  /* ---------- SIMULADOR ---------- */
+  .sim{background:#fff;border:2px solid var(--grafite);border-radius:20px;overflow:hidden;box-shadow:10px 10px 0 var(--amarelo)}
+  .sim-top{background:var(--grafite);color:#fff;padding:16px 22px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between}
+  .sim-top h3{font-size:1.12rem;font-weight:850}
+  .sim-top span{font-size:.85rem;color:#c9cfda}
+  .sim-grid{display:grid}
+  .sim-grid>*{min-width:0}
+  .sim-entradas{padding:24px;display:grid;gap:20px;align-content:start;min-width:0}
+  .campo{min-width:0}
+  .campo label{display:block;font-weight:800;font-size:.94rem;margin-bottom:8px}
+  .campo .ajuda{font-size:.84rem;color:var(--texto2);margin-top:6px}
+  .entrada-amarela{background:#fff8d6;border:2px solid #e8c93a;border-radius:12px;display:flex;align-items:center;overflow:hidden}
+  .entrada-amarela input,.entrada-amarela select{flex:1;min-width:0;width:100%;max-width:100%;border:0;background:transparent;font:inherit;font-weight:800;
+    font-size:1.12rem;padding:13px 14px;color:var(--texto);min-height:52px}
+  .entrada-amarela .unidade{padding-right:14px;font-weight:700;color:#8a7400;white-space:nowrap}
+  input[type=range]{width:100%;accent-color:var(--amarelo2);height:36px;margin:2px 0 0}
+  .segmentado{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .segmentado button{font:inherit;font-size:.9rem;font-weight:750;border:2px solid var(--linha);background:#fff;border-radius:11px;
+    padding:11px 4px;cursor:pointer;color:var(--texto2);min-width:0;white-space:nowrap}
+  .segmentado button[aria-pressed=true]{background:var(--grafite);border-color:var(--grafite);color:var(--amarelo)}
+  .segmentado small{display:block;font-weight:600;font-size:.76rem;opacity:.85}
+  .sim-resultado{background:var(--concreto);padding:24px;border-top:1px solid var(--linha)}
+  .sim-resultado .rotulo{font-size:.8rem;font-weight:850;letter-spacing:.08em;text-transform:uppercase;color:var(--texto2)}
+  .sim-valor{font-size:clamp(2rem,6vw,2.8rem);font-weight:900;letter-spacing:-.03em;line-height:1.05;margin:4px 0 2px}
+  .sim-faixa{font-size:1rem;color:var(--texto2)}
+  .sim-faixa strong{color:var(--texto)}
+  .split{margin:20px 0 6px}
+  .split-barra{display:flex;height:26px;border-radius:9px;overflow:hidden;font-size:.78rem;font-weight:800;color:#fff}
+  .split-barra .mat{background:var(--grafite3);display:grid;place-items:center;min-width:0;white-space:nowrap;overflow:hidden}
+  .split-barra .mao{background:var(--amarelo2);color:#2a1e00;display:grid;place-items:center;min-width:0;white-space:nowrap;overflow:hidden}
+  .split-leg{display:flex;justify-content:space-between;gap:12px;font-size:.86rem;color:var(--texto2);margin-top:7px;flex-wrap:wrap}
+  .split-leg strong{color:var(--texto)}
+  .sim-etapas{margin-top:20px;display:grid;gap:9px}
+  .sim-etapas h4{margin:0 0 2px;font-size:.95rem}
+  .sim-etapa{display:flex;justify-content:space-between;gap:14px;font-size:.94rem;border-bottom:1px dashed var(--linha);padding-bottom:8px}
+  .sim-etapa b{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sim-aviso{font-size:.83rem;color:var(--texto2);margin-top:16px}
+  .sim-cta{margin-top:18px;width:100%}
+
+  /* abas */
+  .abas{display:grid;gap:14px}
+  .aba{background:#fff;border:1px solid var(--linha);border-radius:var(--raio);padding:22px;display:grid;grid-template-columns:auto 1fr;gap:16px}
+  .aba .n{width:42px;height:42px;border-radius:11px;background:var(--grafite);color:var(--amarelo);font-weight:900;
+    display:grid;place-items:center;font-size:1.05rem}
+  .aba h3{font-size:1.05rem;font-weight:800;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .aba p{color:var(--texto2);margin-top:6px;font-size:.96rem}
+  .tag-plano{font-size:.7rem;font-weight:850;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:99px}
+  .tag-ambos{background:#e3f2e8;color:var(--verde)}
+  .tag-completo{background:var(--amarelo-claro);color:#7a5c00}
+
+  /* etapas + fluxo */
+  .duas-col{display:grid;gap:36px}
+  .lista-etapas{display:grid;gap:11px}
+  .etapa-linha{display:grid;grid-template-columns:1fr auto;gap:3px 14px;font-size:.94rem}
+  .etapa-linha .trilho{grid-column:1/-1;height:7px;background:var(--concreto2);border-radius:99px}
+  .etapa-linha .trilho i{display:block;height:100%;border-radius:99px;background:var(--grafite3)}
+  .etapa-linha b{font-variant-numeric:tabular-nums;color:var(--texto2)}
+  .fluxo{background:var(--grafite);color:#fff;border-radius:20px;padding:28px}
+  .fluxo h3{font-size:1.35rem;font-weight:850;margin-bottom:10px}
+  .fluxo p{color:#c3c9d6}
+  .fluxo p strong{color:var(--amarelo)}
+  .fluxo-exemplo{background:var(--grafite2);border:1px solid #3a4050;border-radius:14px;padding:18px;margin-top:20px}
+  .fluxo-exemplo .linha{display:flex;justify-content:space-between;gap:14px;padding:7px 0;font-size:.95rem;border-bottom:1px dashed #3a4050}
+  .fluxo-exemplo .linha:last-child{border:0}
+  .fluxo-exemplo b{font-variant-numeric:tabular-nums;text-align:right;max-width:58%}
+  .fluxo-exemplo b.num{white-space:nowrap}
+  .fluxo-exemplo .quebra{color:#ff9d94;font-weight:800}
+
+  /* bônus */
+  .bonus{display:grid;gap:16px}
+  .bonus-card{background:#fff;border:1px solid var(--linha);border-radius:var(--raio);padding:26px;position:relative;overflow:hidden}
+  .bonus-card::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--amarelo)}
+  .bonus-card .b-tag{font-size:.76rem;font-weight:850;letter-spacing:.07em;text-transform:uppercase;color:#8a7400}
+  .bonus-card h3{font-size:1.18rem;font-weight:850;margin:8px 0}
+  .bonus-card p{color:var(--texto2)}
+  .bonus-card .formato{margin-top:14px;font-size:.86rem;font-weight:700;color:var(--texto)}
+
+  /* disclaimer */
+  .aviso-caixa{background:#fff8d6;border:2px solid #e8c93a;border-radius:var(--raio);padding:26px;display:grid;gap:14px}
+  .aviso-caixa h3{font-size:1.2rem;font-weight:850;display:flex;gap:10px;align-items:center}
+  .aviso-caixa p{color:#4d420f;max-width:62em}
+  .aviso-caixa ul{margin:0;padding-left:20px;color:#4d420f;display:grid;gap:5px}
+
+  /* planos */
+  .planos{display:grid;gap:20px;align-items:stretch}
+  .plano{background:#fff;border:2px solid var(--linha);border-radius:20px;padding:30px;display:flex;flex-direction:column}
+  .plano.destaque{border-color:var(--grafite);box-shadow:10px 10px 0 var(--amarelo);position:relative}
+  .plano .mais{position:absolute;top:-15px;left:26px;background:var(--amarelo);color:#191a05;font-weight:900;
+    font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;padding:6px 13px;border-radius:99px;border:2px solid var(--grafite)}
+  .plano h3{font-size:1.35rem;font-weight:900}
+  .plano .para{color:var(--texto2);margin:8px 0 18px}
+  .preco{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .preco .valor{font-size:2.6rem;font-weight:900;letter-spacing:-.03em}
+  .preco .cond{color:var(--texto2);font-size:.92rem}
+  .plano ul{list-style:none;margin:20px 0 26px;padding:0;display:grid;gap:11px}
+  .plano li{display:flex;gap:10px;align-items:flex-start}
+  .plano li svg{flex:none;margin-top:3px}
+  .plano li .nao{color:#9aa2b1}
+  .plano .btn{width:100%;margin-top:auto}
+  .btn-grafite{background:var(--grafite);color:#fff;box-shadow:0 6px 0 #000}
+  .btn-grafite:active{transform:translateY(3px);box-shadow:0 3px 0 #000}
+  .plano .micro{font-size:.83rem;color:var(--texto2);text-align:center;margin-top:12px}
+  .checkout-nota{text-align:center;color:var(--texto2);font-size:.9rem;margin-top:22px}
+
+  /* garantia */
+  .garantia{display:grid;gap:24px;align-items:center;background:var(--grafite);color:#fff;border-radius:20px;padding:34px}
+  .garantia h2{font-size:clamp(1.5rem,4vw,2.1rem);font-weight:850}
+  .garantia p{color:#c3c9d6;margin-top:10px;max-width:38em}
+  .garantia p strong{color:#fff}
+  .selo-garantia{justify-self:center;text-align:center}
+  .selo-garantia .circulo{width:150px;height:150px;border-radius:50%;border:3px dashed var(--amarelo);
+    display:grid;place-content:center;gap:0;background:rgba(255,196,0,.08)}
+  .selo-garantia .dias{font-size:2.6rem;font-weight:900;color:var(--amarelo);line-height:1}
+  .selo-garantia .txt{font-weight:800;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase}
+
+  /* FAQ */
+  .faq{display:grid;gap:12px;max-width:820px}
+  details{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:0 22px}
+  summary{cursor:pointer;font-weight:800;font-size:1.02rem;padding:18px 0;display:flex;justify-content:space-between;gap:16px;align-items:center;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-size:1.5rem;font-weight:700;color:var(--amarelo2);flex:none;line-height:1}
+  details[open] summary::after{content:"–"}
+  details p{color:var(--texto2);padding:0 0 20px;max-width:60em}
+  details p strong{color:var(--texto)}
+
+  .final{background:var(--grafite);color:#fff;text-align:center;padding:70px 0 84px}
+  .final h2{font-size:clamp(1.8rem,5vw,2.8rem);font-weight:900;max-width:18em;margin-inline:auto}
+  .final h2 .hl{color:var(--amarelo)}
+  .final p{color:#b9c0cd;margin:16px auto 28px;max-width:36em}
+  footer{background:#101216;color:#8b93a3;font-size:.87rem;padding:34px 0 110px}
+  footer .wrap{display:grid;gap:12px}
+  footer strong{color:#dfe3eb}
+
+  /* barra fixa mobile */
+  .barra-fixa{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(23,25,31,.97);color:#fff;
+    border-top:3px solid var(--amarelo);padding:10px 16px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .barra-fixa .in{display:flex;align-items:center;gap:14px;width:min(1120px,100%);margin-inline:auto}
+  .barra-fixa .preco-fixo{line-height:1.15}
+  .barra-fixa .preco-fixo small{display:block;color:#9aa2b1;font-size:.76rem;font-weight:700}
+  .barra-fixa .preco-fixo b{font-size:1.18rem}
+  .barra-fixa .btn{flex:1;padding:13px 16px}
+
+  @media(min-width:760px){
+    .dores{grid-template-columns:repeat(3,1fr)}
+    .passos{grid-template-columns:repeat(3,1fr);margin-top:16px}
+    .abas{grid-template-columns:1fr 1fr}
+    .bonus{grid-template-columns:repeat(3,1fr)}
+    .planos{grid-template-columns:1fr 1fr;max-width:900px;margin-inline:auto}
+    .garantia{grid-template-columns:auto 1fr;gap:40px;padding:44px}
+    .selo-garantia{order:-1}
+    .sim-grid{grid-template-columns:1fr 1.05fr}
+    .sim-resultado{border-top:0;border-left:1px solid var(--linha)}
+    footer{padding-bottom:44px}
+    .barra-fixa{display:none}
+  }
+  @media(min-width:980px){
+    .hero{padding:64px 0 72px}
+    .hero-grid{grid-template-columns:1.08fr .92fr;align-items:center;gap:52px}
+    .duas-col{grid-template-columns:1.05fr .95fr;align-items:start}
+  }
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="faixa-obra" aria-hidden="true"></div>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="selo"><span class="dot"></span> Planilha de planejamento da obra · base SINAPI/IBGE</span>
+      <h1>Quanto custa construir <span class="hl">minha casa</span>?</h1>
+      <p class="sub">Descubra antes de levantar a primeira parede: <strong>etapa por etapa, mês a mês, com o dinheiro que você tem</strong> — e veja se dá para construir sem a obra parar no meio por falta de caixa.</p>
+      <div class="cta-row">
+        <a class="btn btn-amarelo" href="https://pay.cakto.com.br/3eyo68d_1534832" target="_blank" rel="noopener noreferrer">Quero planejar minha obra</a>
+        <a class="btn btn-contorno" href="#simulador">Testar com a minha metragem</a>
+      </div>
+      <p class="hero-nota">A partir de <strong>R$ 17,90</strong> · pagamento único · <strong>7 dias de garantia</strong> · abre no celular, Excel e Google Planilhas</p>
+    </div>
+
+    <div class="mock" aria-label="Exemplo preenchido da planilha">
+      <div class="mock-top">
+        <span class="bol" style="background:#ff5f57"></span><span class="bol" style="background:#febc2e"></span><span class="bol" style="background:#28c840"></span>
+        <span>3-Resultado — casa de 70 m² · Sergipe</span>
+      </div>
+      <div class="mock-body">
+        <p class="mock-rotulo">Custo provável da construção</p>
+        <p class="mock-valor num">R$ 131.277</p>
+        <p class="mock-faixa">Faixa estimada: <strong class="num">R$ 118 mil</strong> a <strong class="num">R$ 151 mil</strong> · <span class="num">R$ 1.875,38/m²</span></p>
+        <div class="barra-faixa" aria-hidden="true"><i></i><b></b></div>
+        <div class="barra-leg num"><span>mínimo R$ 118.149</span><span>máximo R$ 150.968</span></div>
+      </div>
+      <div class="mock-etapas">
+        <div class="mock-etapa"><span>Estrutura (pilares, vigas, laje)</span><b class="num">R$ 18.379</b><span class="trilho"><i style="width:100%"></i></span></div>
+        <div class="mock-etapa"><span>Revestimentos e pisos</span><b class="num">R$ 18.379</b><span class="trilho"><i style="width:100%"></i></span></div>
+        <div class="mock-etapa"><span>Alvenaria e vedação</span><b class="num">R$ 15.753</b><span class="trilho"><i style="width:86%"></i></span></div>
+        <div class="mock-etapa"><span>Fundação</span><b class="num">R$ 10.502</b><span class="trilho"><i style="width:57%"></i></span></div>
+      </div>
+      <div class="mock-abas" aria-hidden="true">
+        <span>1-Comece aqui</span><span>2-Sua casa</span><span class="ativa">3-Resultado</span><span>4-Etapas</span><span>5-Seu dinheiro</span><span>+3 abas</span>
+      </div>
+      <p class="mock-rodape"><strong>Exemplo real da planilha:</strong> casa térrea de 70 m², padrão normal, custo/m² de Sergipe na base SINAPI/IBGE de novembro/2026. Na sua, você troca estado, metragem e padrão.</p>
+    </div>
+  </div>
+</header>
+
+<div class="confianca">
+  <div class="wrap">
+    <ul>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#ffc400" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg> Custo/m² dos 27 estados</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#ffc400" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg> 13 etapas com valor de cada fase</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#ffc400" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg> Fluxo de caixa de 36 meses</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#ffc400" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg> Sem macros · funciona no celular</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ================= DOR ================= -->
+<section>
+  <div class="wrap">
+    <div class="sec-cab">
+      <span class="marca">O medo de quem tem lote</span>
+      <h2>A maioria só descobre o custo da casa no meio da obra</h2>
+      <p>É aí que a construção para: parede levantada, telhado pela metade e o dinheiro acabou. Não por falta de vontade — por falta de conta feita antes.</p>
+    </div>
+    <div class="dores">
+      <article class="dor">
+        <div class="icone"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6" stroke="#8a7400" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>“Será que o que eu guardei dá?”</h3>
+        <p>Você tem um valor guardado e guarda um tanto por mês, mas ninguém te diz <strong>em que mês o caixa aperta</strong> se a obra andar sem parar.</p>
+      </article>
+      <article class="dor">
+        <div class="icone"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#8a7400" stroke-width="2"/><path d="M12 7v5l3.5 2" stroke="#8a7400" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <h3>Cada pedreiro fala um preço</h3>
+        <p>Sem uma referência por etapa, você compara propostas no escuro — e só percebe o que ficou de fora <strong>depois que fechou</strong>.</p>
+      </article>
+      <article class="dor">
+        <div class="icone"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V6a2 2 0 012-2h13v13H6a2 2 0 00-2 2zm0 0a2 2 0 002 2h13" stroke="#8a7400" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Os custos que ninguém conta</h3>
+        <p>Projeto, alvará, ligação de água e luz, muro, calçada, fossa… A obra “barata” estoura nos itens que <strong>não estavam na conta</strong>.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMO FUNCIONA ================= -->
+<section class="fundo-grafite">
+  <div class="wrap">
+    <div class="sec-cab">
+      <span class="marca">Como funciona</span>
+      <h2>Três respostas, sem precisar entender de obra</h2>
+      <p>Você preenche só as células amarelas. As fórmulas já vêm prontas — linguagem de dono do lote, não de engenheiro.</p>
+    </div>
+    <div class="passos">
+      <article class="passo">
+        <h3>Quanto custa a casa inteira</h3>
+        <p>Informe <strong>estado, metragem e padrão</strong> (econômico, normal ou alto). A planilha estima o custo provável e a faixa mínimo–máximo, separando material de mão de obra.</p>
+      </article>
+      <article class="passo">
+        <h3>Quanto custa cada etapa</h3>
+        <p>Veja o valor das <strong>13 fases</strong> — da fundação ao acabamento — e quanto ter em caixa antes de começar cada uma. Ideal para construir por etapas.</p>
+      </article>
+      <article class="passo">
+        <h3>Se o seu dinheiro aguenta</h3>
+        <p>Entre com o que já guardou e quanto guarda por mês. O fluxo de caixa de <strong>36 meses</strong> mostra se dá para tocar direto ou se é melhor pausar entre fases.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SIMULADOR ================= -->
+<section id="simulador">
+  <div class="wrap">
+    <div class="sec-cab">
+      <span class="marca">Teste agora</span>
+      <h2>Uma prévia com os seus números</h2>
+      <p>É a mesma lógica da aba “Resultado” da planilha: metragem × custo/m² do estado, ajustado pelo padrão. Mude os valores e veja a faixa.</p>
+    </div>
+
+    <div class="sim">
+      <div class="sim-top">
+        <h3>Simulador rápido</h3>
+        <span>Base SINAPI/IBGE · novembro/2026 · sem desoneração</span>
+      </div>
+      <div class="sim-grid">
+        <div class="sim-entradas">
+          <div class="campo">
+            <label for="estado">Seu estado</label>
+            <div class="entrada-amarela">
+              <select id="estado" aria-describedby="ajuda-estado"></select>
+            </div>
+            <p class="ajuda" id="ajuda-estado">Preenche o custo/m² oficial do estado. Você pode editar o valor abaixo com o preço da sua cidade.</p>
+          </div>
+
+          <div class="campo">
+            <label for="area-num">Área construída da casa</label>
+            <div class="entrada-amarela">
+              <input id="area-num" type="number" inputmode="decimal" min="20" max="500" step="1" value="70">
+              <span class="unidade">m²</span>
+            </div>
+            <input id="area-range" type="range" min="30" max="250" step="5" value="70" aria-label="Área construída em metros quadrados">
+          </div>
+
+          <div class="campo">
+            <label for="custo-m2">Custo por m² (editável)</label>
+            <div class="entrada-amarela">
+              <span class="unidade" style="padding:0 0 0 14px">R$</span>
+              <input id="custo-m2" type="number" inputmode="decimal" min="500" max="8000" step="0.01" value="1875.38">
+              <span class="unidade">/m²</span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label id="rotulo-padrao">Padrão de acabamento</label>
+            <div class="segmentado" role="group" aria-labelledby="rotulo-padrao">
+              <button type="button" data-fator="0.82" aria-pressed="false">Econômico<small>× 0,82</small></button>
+              <button type="button" data-fator="1" aria-pressed="true">Normal<small>× 1,00</small></button>
+              <button type="button" data-fator="1.22" aria-pressed="false">Alto<small>× 1,22</small></button>
+            </div>
+            <p class="ajuda">Fatores de referência editáveis dentro da planilha.</p>
+          </div>
+        </div>
+
+        <div class="sim-resultado" aria-live="polite">
+          <p class="rotulo">Custo provável estimado</p>
+          <p class="sim-valor num" id="r-provavel">R$ 131.277</p>
+          <p class="sim-faixa">Faixa: <strong class="num" id="r-faixa">R$ 118.149 a R$ 150.968</strong> · <span class="num" id="r-m2">R$ 1.875,38/m²</span></p>
+
+          <div class="split">
+            <div class="split-barra" aria-hidden="true">
+              <div class="mat" style="width:56.5%">Material 56,5%</div>
+              <div class="mao" style="width:43.5%">Mão de obra 43,5%</div>
+            </div>
+            <div class="split-leg">
+              <span>Material: <strong class="num" id="r-material">R$ 74.171</strong></span>
+              <span>Mão de obra: <strong class="num" id="r-mao">R$ 57.105</strong></span>
+            </div>
+          </div>
+
+          <div class="sim-etapas">
+            <h4>Onde vai o dinheiro (maiores etapas)</h4>
+            <div class="sim-etapa"><span>Estrutura (pilares, vigas, laje) · 14%</span><b class="num" data-etapa="0.14">R$ 18.379</b></div>
+            <div class="sim-etapa"><span>Revestimentos e pisos · 14%</span><b class="num" data-etapa="0.14">R$ 18.379</b></div>
+            <div class="sim-etapa"><span>Alvenaria e vedação · 12%</span><b class="num" data-etapa="0.12">R$ 15.753</b></div>
+            <div class="sim-etapa"><span>Fundação · 8%</span><b class="num" data-etapa="0.08">R$ 10.502</b></div>
+            <div class="sim-etapa"><span>Cobertura (telhado) · 8%</span><b class="num" data-etapa="0.08">R$ 10.502</b></div>
+          </div>
+
+          <p class="sim-aviso">Prévia simplificada. Na planilha você vê as 13 etapas, o fluxo de caixa mês a mês e pode ajustar cada percentual e preço à sua realidade.</p>
+          <a class="btn btn-amarelo sim-cta" href="#planos">Quero a planilha completa</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 8 ABAS ================= -->
+<section class="fundo-concreto">
+  <div class="wrap">
+    <div class="sec-cab">
+      <span class="marca">O que vem dentro</span>
+      <h2>8 abas que respondem a obra inteira</h2>
+      <p>Arquivo .xlsx sem macros, com exemplo preenchido e células de entrada destacadas em amarelo. Abre no Excel, no Google Planilhas e no celular.</p>
+    </div>
+    <div class="abas">
+      <article class="aba"><span class="n">1</span><div>
+        <h3>Comece aqui <span class="tag-plano tag-ambos">Essencial + Completo</span></h3>
+        <p>Passo a passo em linguagem simples, o que a estimativa inclui e o que fica de fora (terreno, projeto, taxas), com fonte e data da base de custo.</p></div></article>
+      <article class="aba"><span class="n">2</span><div>
+        <h3>Sua casa <span class="tag-plano tag-ambos">Essencial + Completo</span></h3>
+        <p>Estado, área construída e padrão de acabamento. Tabela SINAPI/IBGE dos 27 estados editável célula a célula — troque pelo custo da sua cidade quando tiver.</p></div></article>
+      <article class="aba"><span class="n">3</span><div>
+        <h3>Resultado <span class="tag-plano tag-ambos">Essencial + Completo</span></h3>
+        <p>Faixa mínimo, provável e máximo — nunca um número único fingindo precisão — com a divisão entre material e mão de obra.</p></div></article>
+      <article class="aba"><span class="n">4</span><div>
+        <h3>Etapa por etapa <span class="tag-plano tag-ambos">Essencial + Completo</span></h3>
+        <p>As 13 fases com percentual editável, valor de cada uma, acumulado e quanto ter em caixa antes de começar cada fase.</p></div></article>
+      <article class="aba"><span class="n">5</span><div>
+        <h3>Seu dinheiro <span class="tag-plano tag-ambos">Essencial + Completo</span></h3>
+        <p>O coração da planilha: quanto você já tem + quanto guarda por mês, projetado por 36 meses. Mostra o mês em que o caixa quebra na obra contínua — e o caminho construindo por etapas.</p></div></article>
+      <article class="aba"><span class="n">6</span><div>
+        <h3>Controle de gastos <span class="tag-plano tag-completo">Só no Completo</span></h3>
+        <p>Lance cada pagamento (data, etapa, fornecedor, valor, nota/recibo) e veja previsto × realizado × projetado por etapa, com o desvio aparecendo na hora.</p></div></article>
+      <article class="aba"><span class="n">7</span><div>
+        <h3>Lista de compras <span class="tag-plano tag-completo">Só no Completo</span></h3>
+        <p>Quantidades estimadas dos 16 materiais principais a partir da sua metragem, com coluna de preço local para cotar em três depósitos e comparar.</p></div></article>
+      <article class="aba"><span class="n">8</span><div>
+        <h3>Custos esquecidos <span class="tag-plano tag-completo">Só no Completo</span></h3>
+        <p>11 itens que quase ninguém coloca na conta — projeto, alvará, ligações, muro, calçada — mais a reserva de imprevistos e o total geral da empreitada.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ETAPAS + FLUXO ================= -->
+<section>
+  <div class="wrap duas-col">
+    <div>
+      <div class="sec-cab" style="margin-bottom:24px">
+        <span class="marca">Etapa por etapa</span>
+        <h2>Para onde vai cada real</h2>
+        <p>Percentuais de referência da planilha (editáveis): fundação em terreno difícil ou acabamento alto mudam essas fatias — e você ajusta.</p>
+      </div>
+      <div class="lista-etapas" id="lista-etapas"></div>
+    </div>
+    <div class="fluxo">
+      <h3>E o mês em que o dinheiro acaba?</h3>
+      <p>É a pergunta que a aba <strong>“Seu dinheiro”</strong> responde. Você informa o que já guardou e o aporte mensal; a planilha cruza isso com o ritmo de gasto da obra e aponta onde o caixa fica negativo.</p>
+      <div class="fluxo-exemplo">
+        <div class="linha"><span>Exemplo da planilha — guardado hoje</span><b class="num">R$ 30.000</b></div>
+        <div class="linha"><span>Guardando por mês</span><b class="num">R$ 2.500</b></div>
+        <div class="linha"><span>Casa de 70 m² em Sergipe (provável)</span><b class="num">R$ 131.277</b></div>
+        <div class="linha"><span>Na obra contínua, o caixa…</span><b class="quebra">quebra no caminho</b></div>
+        <div class="linha"><span>Construindo por etapas</span><b>fundação e estrutura primeiro, pausa juntando, acabamento depois</b></div>
+      </div>
+      <p style="margin-top:18px">O exemplo vem preenchido justamente mostrando a quebra — é a leitura que a aba ensina você a fazer <strong>antes</strong> de começar, não depois que a parede já subiu.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BÔNUS ================= -->
+<section class="fundo-concreto">
+  <div class="wrap">
+    <div class="sec-cab">
+      <span class="marca">Bônus</span>
+      <h2>Três materiais para não pagar caro nem fechar no escuro</h2>
+    </div>
+    <div class="bonus">
+      <article class="bonus-card">
+        <span class="b-tag">Bônus 1 · Completo</span>
+        <h3>Os 10 erros que estouram o orçamento da obra</h3>
+        <p>Guia direto ao ponto: começar sem reserva, pagar a obra inteira adiantado, comprar material todo de uma vez, mudar o projeto no meio… e como evitar cada um.</p>
+        <p class="formato">PDF · 2 páginas</p>
+      </article>
+      <article class="bonus-card">
+        <span class="b-tag">Bônus 2 · Completo</span>
+        <h3>Modelo de orçamento para empreiteiro</h3>
+        <p>Folha comparável para pedir preço de até 3 profissionais, etapa por etapa, com prazo, forma de pagamento por fase e o que está incluso em cada item.</p>
+        <p class="formato">PDF · 2 páginas · pronto para imprimir</p>
+      </article>
+      <article class="bonus-card">
+        <span class="b-tag">Bônus 3 · Essencial e Completo</span>
+        <h3>Checklist de documentos da obra</h3>
+        <p>Documentos e taxas da construção em uma página: o que providenciar, em que ordem, com o aviso para conferir as exigências na sua prefeitura.</p>
+        <p class="formato">PDF · 1 página</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DISCLAIMER ================= -->
+<section style="padding-top:0" class="fundo-concreto">
+  <div class="wrap">
+    <div class="aviso-caixa" role="note">
+      <h3><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3L2 20h20L12 3z" stroke="#8a7400" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4m0 3v.5" stroke="#8a7400" stroke-width="2.4" stroke-linecap="round"/></svg> O que esta planilha é — e o que ela não é</h3>
+      <p>É uma <strong>estimativa de planejamento financeiro</strong> para você se organizar: quanto a casa tende a custar, em que etapas e em que ritmo o seu dinheiro precisa entrar. A base é pública e datada — <strong>SINAPI/IBGE, novembro de 2026</strong> — e todos os valores são editáveis.</p>
+      <ul>
+        <li><strong>Não é orçamento de engenheiro ou arquiteto</strong> e não substitui projeto, orçamento executivo nem profissional habilitado.</li>
+        <li>Preços variam por cidade, mês, terreno e padrão de acabamento — por isso o resultado vem em faixa, não em número único.</li>
+        <li>Terreno, financiamento e taxas ficam fora da estimativa principal e aparecem listados à parte, para você somar com os seus valores.</li>
+      </ul>
+      <p>Quem promete o custo exato da sua obra numa planilha está vendendo certeza que não existe. Aqui você compra a conta organizada para decidir com os olhos abertos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PLANOS ================= -->
+<section id="planos">
+  <div class="wrap">
+    <div class="sec-cab" style="text-align:center;margin-inline:auto">
+      <span class="marca">Escolha seu plano</span>
+      <h2>Menos que um saco de cimento perto da obra inteira</h2>
+      <p>Pagamento único, acesso vitalício ao material e 7 dias de garantia. Sem mensalidade.</p>
+    </div>
+
+    <div class="planos">
+      <article class="plano">
+        <h3>Essencial</h3>
+        <p class="para">Para descobrir quanto a casa custa e se o seu dinheiro aguenta.</p>
+        <p class="preco"><span class="valor num">R$ 17,90</span><span class="cond">pagamento único</span></p>
+        <ul>
+          <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#177245" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Planilha com as <strong>abas 1 a 5</strong>: sua casa, resultado em faixa, 13 etapas e fluxo de caixa de 36 meses</span></li>
+          <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#177245" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Custo/m² SINAPI/IBGE dos <strong>27 estados</strong>, editável</span></li>
+          <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#177245" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Bônus:</strong> checklist de documentos da obra (PDF)</span></li>
+          <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#177245" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Exemplo preenchido + versão pronta para os seus números</span></li>
+          <li><span class="nao" aria-hidden="true" style="width:19px;text-align:center;flex:none">—</span><span class="nao">Controle de gastos, lista de compras e custos esquecidos</span></li>
+          <li><span class="nao" aria-hidden="true" style="width:19px;text-align:center;flex:none">—</span><span class="nao">Guia dos 10 erros e modelo para empreiteiro</span></li>
+        </ul>
+        <a class="btn btn-grafite" href="https://pay.cakto.com.br/4ysq8kf_1534892" target="_blank" rel="noopener noreferrer">Quero o Essencial</a>
+        <p class="micro">Entrega digital · 7 dias de garantia</p>
+      </article>
+
+      <article class="plano destaque">
+        <span class="mais">Mais completo</span>
+        <h3>Completo</h3>
+        <p class="para">Para planejar, comprar e controlar a obra do início ao fim.</p>
+        <p class="preco"><span class="valor num">R$ 29,90</span><span class="cond">pagamento único</span></p>
+        <ul>
+          <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#177245" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Tudo do Essencial</strong> (abas 1 a 5 + checklist de documentos)</span></li>
+          <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#177245" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Controle de gastos</strong>: previsto × realizado × projetado por etapa</span></li>
+          <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#177245" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Lista de compras</strong> com quantidades estimadas dos 16 materiais principais</span></li>
+          <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#177245" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Custos esquecidos</strong> + reserva de imprevistos + total geral</span></li>
+          <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#177245" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Bônus 1:</strong> guia “Os 10 erros que estouram o orçamento” (PDF)</span></li>
+          <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#177245" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Bônus 2:</strong> modelo de orçamento para empreiteiro (PDF)</span></li>
+        </ul>
+        <a class="btn btn-amarelo" href="https://pay.cakto.com.br/3eyo68d_1534832" target="_blank" rel="noopener noreferrer">Quero o Completo</a>
+        <p class="micro">Entrega digital · 7 dias de garantia</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GARANTIA ================= -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="garantia">
+      <div>
+        <h2>7 dias para abrir, testar e decidir</h2>
+        <p>Baixe a planilha, coloque a metragem da sua casa, rode o fluxo de caixa com o seu dinheiro. Se em <strong>7 dias</strong> você achar que não valeu, peça o reembolso e devolvemos o valor pago — sem precisar justificar.</p>
+      </div>
+      <div class="selo-garantia" aria-hidden="true">
+        <div class="circulo"><span class="dias">7</span><span class="txt">dias de<br>garantia</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="fundo-concreto">
+  <div class="wrap">
+    <div class="sec-cab">
+      <span class="marca">Perguntas frequentes</span>
+      <h2>Antes de decidir</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>Preciso ter Excel?</summary>
+        <p>Não. O arquivo é .xlsx sem macros e abre no <strong>Excel, no Google Planilhas (grátis) e em aplicativos de planilha no celular</strong>. Você só preenche as células amarelas; as fórmulas já vêm prontas.</p>
+      </details>
+      <details>
+        <summary>Serve para o meu estado?</summary>
+        <p>Sim. A aba “Sua casa” traz o <strong>custo médio por m² dos 27 estados</strong> (SINAPI/IBGE, novembro/2026) e você escolhe o seu. Se tiver um custo/m² da sua cidade, é só digitar por cima — a tabela é editável.</p>
+      </details>
+      <details>
+        <summary>Isso é o orçamento da minha obra?</summary>
+        <p><strong>Não — e desconfie de quem promete isso numa planilha.</strong> É uma estimativa de planejamento para você organizar o dinheiro: faixa de custo, valor por etapa e ritmo de caixa. Orçamento executivo exige projeto e profissional habilitado, e a planilha deixa isso claro em todas as abas.</p>
+      </details>
+      <details>
+        <summary>O terreno e as taxas estão incluídos?</summary>
+        <p>Não na estimativa principal, porque variam demais de cidade para cidade. Projeto, alvará, ligações de água e luz, muro, calçada e outros itens aparecem na aba <strong>“Custos esquecidos”</strong> (Completo) e no checklist de documentos, para você somar com os valores da sua realidade.</p>
+      </details>
+      <details>
+        <summary>Quero construir por etapas, conforme o dinheiro entra. Funciona?</summary>
+        <p>É exatamente para isso que a planilha foi feita. A aba de etapas mostra <strong>quanto ter em caixa antes de cada fase</strong> e o fluxo de 36 meses mostra onde pausar para juntar — fundação e estrutura primeiro, acabamento depois, por exemplo.</p>
+      </details>
+      <details>
+        <summary>Como recebo e como funciona a garantia?</summary>
+        <p>É um <strong>produto digital</strong>: após a confirmação do pagamento, você recebe o acesso ao material para baixar. Se em até <strong>7 dias</strong> não fizer sentido para você, peça o reembolso pelo canal de suporte da compra e devolvemos o valor pago.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL ================= -->
+<div class="final">
+  <div class="wrap">
+    <h2>Antes da primeira parede, <span class="hl">faça a conta inteira</span></h2>
+    <p>Quanto custa, etapa por etapa, mês a mês, com o dinheiro que você tem. A partir de R$ 17,90, com 7 dias de garantia.</p>
+    <a class="btn btn-amarelo" href="#planos" style="font-size:1.1rem;padding:16px 32px">Ver os planos</a>
+  </div>
+</div>
+<div class="faixa-obra" aria-hidden="true"></div>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Quanto Custa Construir Minha Casa</strong> — produto digital (planilha .xlsx + PDFs bônus). Nenhum material físico é enviado.</p>
+    <p>Estimativa de planejamento com base no custo médio por m² do SINAPI/IBGE (novembro/2026, sem desoneração da folha), valores editáveis. Não é orçamento de engenheiro/arquiteto, não substitui projeto nem profissional habilitado. Preços variam por cidade, mês, terreno e padrão de acabamento.</p>
+    <p>© 2026 · Todos os direitos reservados.</p>
+  </div>
+</footer>
+
+<div class="barra-fixa">
+  <div class="in">
+    <div class="preco-fixo"><small>a partir de</small><b class="num">R$ 17,90</b></div>
+    <a class="btn btn-amarelo" href="#planos">Quero planejar minha obra</a>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  /* SINAPI/IBGE nov/2026 (sem desoneração) — R$/m², mesma tabela da planilha */
+  var ESTADOS = [
+    ["Acre",2462.04],["Alagoas",1940.82],["Amapá",2145.52],["Amazonas",2111.15],
+    ["Bahia",1982.35],["Ceará",1984.55],["Distrito Federal",2167.66],
+    ["Espírito Santo",1911.31],["Goiás",2130.68],["Maranhão",2083.09],
+    ["Mato Grosso",2258.07],["Mato Grosso do Sul",2065.80],["Minas Gerais",1967.43],
+    ["Pará",2145.52],["Paraíba",2030.48],["Paraná",2293.80],["Pernambuco",1891.17],
+    ["Piauí",1972.07],["Rio de Janeiro",2304.96],["Rio Grande do Norte",1991.90],
+    ["Rio Grande do Sul",2098.17],["Rondônia",2319.69],["Roraima",2320.00],
+    ["Santa Catarina",2402.80],["São Paulo",2221.55],["Sergipe",1875.38],
+    ["Tocantins",2196.17],["Brasil (média)",2116.76]
+  ];
+  var ETAPAS = [
+    ["Serviços preliminares (limpeza, gabarito, instalações provisórias)",0.02],
+    ["Fundação",0.08],
+    ["Estrutura (pilares, vigas, laje)",0.14],
+    ["Alvenaria e vedação (paredes)",0.12],
+    ["Cobertura (telhado)",0.08],
+    ["Impermeabilização",0.03],
+    ["Instalações elétricas",0.06],
+    ["Instalações hidráulicas e esgoto",0.06],
+    ["Revestimentos e pisos",0.14],
+    ["Forro",0.05],
+    ["Esquadrias (portas e janelas)",0.08],
+    ["Pintura",0.06],
+    ["Louças, metais e acabamento final",0.08]
+  ];
+
+  var brl0 = new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+  var brl2 = new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:2,maximumFractionDigits:2});
+
+  /* lista das 13 etapas */
+  var lista = document.getElementById("lista-etapas");
+  var maxPct = 0.14;
+  ETAPAS.forEach(function(e){
+    var row = document.createElement("div");
+    row.className = "etapa-linha";
+    var nome = document.createElement("span"); nome.textContent = e[0];
+    var pct = document.createElement("b"); pct.textContent = Math.round(e[1]*100) + "%";
+    var trilho = document.createElement("span"); trilho.className = "trilho";
+    var barra = document.createElement("i");
+    barra.style.width = Math.round(e[1]/maxPct*100) + "%";
+    if (e[1] === maxPct) barra.style.background = "#f5a800";
+    trilho.appendChild(barra);
+    row.appendChild(nome); row.appendChild(pct); row.appendChild(trilho);
+    lista.appendChild(row);
+  });
+
+  /* simulador */
+  var selEstado = document.getElementById("estado");
+  ESTADOS.forEach(function(e){
+    var opt = document.createElement("option");
+    opt.value = e[1];
+    opt.textContent = e[0] + " — " + brl2.format(e[1]) + "/m²";
+    if (e[0] === "Sergipe") opt.selected = true;
+    selEstado.appendChild(opt);
+  });
+
+  var areaNum = document.getElementById("area-num");
+  var areaRange = document.getElementById("area-range");
+  var custoM2 = document.getElementById("custo-m2");
+  var fator = 1;
+  var botoesPadrao = document.querySelectorAll(".segmentado button");
+
+  function numero(el, padrao){
+    var v = parseFloat(String(el.value).replace(",","."));
+    return isFinite(v) && v > 0 ? v : padrao;
+  }
+  function calcular(){
+    var area = Math.min(2000, numero(areaNum, 70));
+    var custo = Math.min(20000, numero(custoM2, 1875.38));
+    var provavel = area * custo * fator;
+    document.getElementById("r-provavel").textContent = brl0.format(provavel);
+    document.getElementById("r-faixa").textContent =
+      brl0.format(provavel*0.90) + " a " + brl0.format(provavel*1.15);
+    document.getElementById("r-m2").textContent = brl2.format(custo*fator) + "/m²";
+    document.getElementById("r-material").textContent = brl0.format(provavel*0.565);
+    document.getElementById("r-mao").textContent = brl0.format(provavel*0.435);
+    document.querySelectorAll("[data-etapa]").forEach(function(el){
+      el.textContent = brl0.format(provavel * parseFloat(el.getAttribute("data-etapa")));
+    });
+  }
+
+  selEstado.addEventListener("change", function(){
+    custoM2.value = selEstado.value;
+    calcular();
+  });
+  areaNum.addEventListener("input", function(){
+    var v = numero(areaNum, 70);
+    areaRange.value = Math.max(30, Math.min(250, v));
+    calcular();
+  });
+  areaRange.addEventListener("input", function(){
+    areaNum.value = areaRange.value;
+    calcular();
+  });
+  custoM2.addEventListener("input", calcular);
+  botoesPadrao.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      botoesPadrao.forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+      btn.setAttribute("aria-pressed","true");
+      fator = parseFloat(btn.getAttribute("data-fator"));
+      calcular();
+    });
+  });
+  calcular();
+
+  /* botões de checkout ainda sem link: não rolam a página para o topo */
+  document.querySelectorAll("[data-plano]").forEach(function(a){
+    a.addEventListener("click", function(ev){ ev.preventDefault(); });
+  });
+})();
+</script>
+</body>
+</html>
